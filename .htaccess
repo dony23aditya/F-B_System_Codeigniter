@@ -1,0 +1,13 @@
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "^(\.env(?:\..*)?|composer\.(?:json|lock)|phpunit\.dist\.xml|preload\.php|builds)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "^(\.env(?:\..*)?|composer\.(?:json|lock)|phpunit\.dist\.xml|preload\.php|builds)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
