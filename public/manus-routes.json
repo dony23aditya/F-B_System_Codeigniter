@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"SAHABIZ F&B Modern System"},{"path":"/installer","title":"Installer SAHABIZ"}]}
+{"routes":[{"path":"/","title":"SAHABIZ F&B Modern System"},{"path":"/login","title":"Masuk SAHABIZ"},{"path":"/pos","title":"POS Demo SAHABIZ"},{"path":"/company","title":"Company Management SAHABIZ"},{"path":"/outlets","title":"Outlet Management SAHABIZ"},{"path":"/outlets/new","title":"Tambah Outlet SAHABIZ"},{"path":"/outlets/:id","title":"Edit Outlet SAHABIZ"},{"path":"/installer","title":"Installer SAHABIZ"}]}

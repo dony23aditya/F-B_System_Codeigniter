@@ -200,5 +200,30 @@ class Database extends Config
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
+
+        $url = getenv('DATABASE_URL');
+        if (! is_string($url) || $url === '') {
+            return;
+        }
+
+        $parts = parse_url($url);
+        if (! is_array($parts) || ($parts['scheme'] ?? '') !== 'mysql') {
+            throw new \RuntimeException('DATABASE_URL must use the mysql scheme.');
+        }
+
+        $this->default['hostname'] = $parts['host'] ?? 'localhost';
+        $this->default['username'] = rawurldecode($parts['user'] ?? '');
+        $this->default['password'] = rawurldecode($parts['pass'] ?? '');
+        $this->default['database'] = ltrim(rawurldecode($parts['path'] ?? ''), '/');
+        $this->default['port'] = $parts['port'] ?? 3306;
+        $query = [];
+        parse_str($parts['query'] ?? '', $query);
+        if (isset($query['ssl'])) {
+            $sslOptions = json_decode($query['ssl'], true);
+            $verify = is_array($sslOptions) ? (bool) ($sslOptions['rejectUnauthorized'] ?? false) : filter_var($query['ssl'], FILTER_VALIDATE_BOOLEAN);
+            $this->default['encrypt'] = $verify
+                ? ['ssl_verify' => true, 'ssl_ca' => '/etc/ssl/certs/ca-certificates.crt']
+                : [];
+        }
     }
 }

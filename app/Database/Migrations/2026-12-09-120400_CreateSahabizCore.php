@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Database\Migrations;
+
+use CodeIgniter\Database\Migration;
+
+class CreateSahabizCore extends Migration
+{
+    public function up()
+    {
+        $tables = [
+            'companies' => ['id' => ['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>180], 'commercial_name'=>['type'=>'VARCHAR','constraint'=>180,'null'=>true], 'country'=>['type'=>'VARCHAR','constraint'=>80,'default'=>'Indonesia'], 'currency'=>['type'=>'CHAR','constraint'=>3,'default'=>'IDR'], 'timezone'=>['type'=>'VARCHAR','constraint'=>64,'default'=>'Asia/Jakarta'], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active'], 'created_at'=>['type'=>'DATETIME','null'=>true], 'updated_at'=>['type'=>'DATETIME','null'=>true]],
+            'brands' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>120], 'concept'=>['type'=>'VARCHAR','constraint'=>160,'null'=>true], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active']],
+            'outlets' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'brand_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'code'=>['type'=>'VARCHAR','constraint'=>32], 'name'=>['type'=>'VARCHAR','constraint'=>160], 'business_type'=>['type'=>'VARCHAR','constraint'=>48,'default'=>'restaurant'], 'address'=>['type'=>'TEXT','null'=>true], 'phone'=>['type'=>'VARCHAR','constraint'=>40,'null'=>true], 'capacity'=>['type'=>'INT','unsigned'=>true,'default'=>0], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active'], 'created_at'=>['type'=>'DATETIME','null'=>true]],
+            'app_users' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>160], 'email'=>['type'=>'VARCHAR','constraint'=>190], 'password_hash'=>['type'=>'VARCHAR','constraint'=>255], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active'], 'created_at'=>['type'=>'DATETIME','null'=>true]],
+            'roles' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>80], 'description'=>['type'=>'VARCHAR','constraint'=>255,'null'=>true]],
+            'user_roles' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'user_id'=>['type'=>'BIGINT','unsigned'=>true], 'role_id'=>['type'=>'BIGINT','unsigned'=>true], 'outlet_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true]],
+            'product_categories' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>120], 'kind'=>['type'=>'VARCHAR','constraint'=>32,'default'=>'food'], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active']],
+            'products' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'category_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'sku'=>['type'=>'VARCHAR','constraint'=>60], 'name'=>['type'=>'VARCHAR','constraint'=>180], 'description'=>['type'=>'TEXT','null'=>true], 'product_type'=>['type'=>'VARCHAR','constraint'=>32,'default'=>'prepared'], 'price'=>['type'=>'DECIMAL','constraint'=>'12,2','default'=>0], 'cost'=>['type'=>'DECIMAL','constraint'=>'12,2','default'=>0], 'prep_minutes'=>['type'=>'SMALLINT','unsigned'=>true,'default'=>0], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active'], 'demo_record'=>['type'=>'BOOLEAN','default'=>false], 'created_at'=>['type'=>'DATETIME','null'=>true], 'updated_at'=>['type'=>'DATETIME','null'=>true]],
+            'product_variants' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'product_id'=>['type'=>'BIGINT','unsigned'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>90], 'price_delta'=>['type'=>'DECIMAL','constraint'=>'12,2','default'=>0], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'active']],
+            'recipes' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'product_id'=>['type'=>'BIGINT','unsigned'=>true], 'version'=>['type'=>'INT','unsigned'=>true,'default'=>1], 'yield_qty'=>['type'=>'DECIMAL','constraint'=>'10,3','default'=>1], 'instructions'=>['type'=>'TEXT','null'=>true], 'active'=>['type'=>'BOOLEAN','default'=>true], 'created_at'=>['type'=>'DATETIME','null'=>true]],
+            'recipe_items' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'recipe_id'=>['type'=>'BIGINT','unsigned'=>true], 'ingredient_name'=>['type'=>'VARCHAR','constraint'=>160], 'quantity'=>['type'=>'DECIMAL','constraint'=>'10,3'], 'unit'=>['type'=>'VARCHAR','constraint'=>24], 'unit_cost'=>['type'=>'DECIMAL','constraint'=>'12,4','default'=>0]],
+            'dining_tables' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'outlet_id'=>['type'=>'BIGINT','unsigned'=>true], 'code'=>['type'=>'VARCHAR','constraint'=>32], 'name'=>['type'=>'VARCHAR','constraint'=>80], 'area'=>['type'=>'VARCHAR','constraint'=>80,'null'=>true], 'capacity'=>['type'=>'SMALLINT','unsigned'=>true,'default'=>2], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'available']],
+            'customers' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true], 'name'=>['type'=>'VARCHAR','constraint'=>160], 'phone'=>['type'=>'VARCHAR','constraint'=>40,'null'=>true], 'email'=>['type'=>'VARCHAR','constraint'=>190,'null'=>true], 'allergies'=>['type'=>'TEXT','null'=>true], 'loyalty_points'=>['type'=>'INT','unsigned'=>true,'default'=>0], 'demo_record'=>['type'=>'BOOLEAN','default'=>false]],
+            'orders' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'outlet_id'=>['type'=>'BIGINT','unsigned'=>true], 'customer_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'table_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'order_no'=>['type'=>'VARCHAR','constraint'=>40], 'service_type'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'takeaway'], 'source'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'pos'], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'new'], 'payment_status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'unpaid'], 'subtotal'=>['type'=>'DECIMAL','constraint'=>'12,2','default'=>0], 'tax'=>['type'=>'DECIMAL','constraint'=>'12,2','default'=>0], 'total'=>['type'=>'DECIMAL','constraint'=>'12,2','default'=>0], 'demo_record'=>['type'=>'BOOLEAN','default'=>false], 'created_at'=>['type'=>'DATETIME','null'=>true], 'updated_at'=>['type'=>'DATETIME','null'=>true]],
+            'order_items' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'order_id'=>['type'=>'BIGINT','unsigned'=>true], 'product_id'=>['type'=>'BIGINT','unsigned'=>true], 'product_name'=>['type'=>'VARCHAR','constraint'=>180], 'quantity'=>['type'=>'DECIMAL','constraint'=>'10,2'], 'unit_price'=>['type'=>'DECIMAL','constraint'=>'12,2'], 'line_total'=>['type'=>'DECIMAL','constraint'=>'12,2'], 'notes'=>['type'=>'TEXT','null'=>true]],
+            'kitchen_tickets' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'order_id'=>['type'=>'BIGINT','unsigned'=>true], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'queued'], 'priority'=>['type'=>'VARCHAR','constraint'=>16,'default'=>'normal'], 'created_at'=>['type'=>'DATETIME','null'=>true], 'started_at'=>['type'=>'DATETIME','null'=>true], 'completed_at'=>['type'=>'DATETIME','null'=>true]],
+            'payments' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'order_id'=>['type'=>'BIGINT','unsigned'=>true], 'method'=>['type'=>'VARCHAR','constraint'=>32], 'amount'=>['type'=>'DECIMAL','constraint'=>'12,2'], 'reference'=>['type'=>'VARCHAR','constraint'=>100,'null'=>true], 'status'=>['type'=>'VARCHAR','constraint'=>24,'default'=>'pending'], 'created_at'=>['type'=>'DATETIME','null'=>true]],
+            'stock_movements' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'outlet_id'=>['type'=>'BIGINT','unsigned'=>true], 'order_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'item_name'=>['type'=>'VARCHAR','constraint'=>160], 'quantity_delta'=>['type'=>'DECIMAL','constraint'=>'12,3'], 'unit'=>['type'=>'VARCHAR','constraint'=>24], 'reason'=>['type'=>'VARCHAR','constraint'=>48], 'created_at'=>['type'=>'DATETIME','null'=>true]],
+            'audit_logs' => ['id'=>['type'=>'BIGINT','unsigned'=>true,'auto_increment'=>true], 'company_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'user_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'action'=>['type'=>'VARCHAR','constraint'=>100], 'entity_type'=>['type'=>'VARCHAR','constraint'=>80], 'entity_id'=>['type'=>'BIGINT','unsigned'=>true,'null'=>true], 'details'=>['type'=>'TEXT','null'=>true], 'created_at'=>['type'=>'DATETIME','null'=>true]],
+        ];
+
+        foreach ($tables as $name => $fields) {
+            if ($this->db->tableExists($name)) {
+                continue;
+            }
+            $this->forge->addField($fields);
+            $this->forge->addKey('id', true);
+            $this->forge->createTable($name, true);
+        }
+    }
+
+    public function down()
+    {
+        // Intentionally non-destructive: shared development/published DB may contain live data.
+    }
+}
