@@ -1,8 +1,8 @@
 FROM php:8.3-cli-bookworm
 
-RUN apt-get update \\
-    && apt-get install -y --no-install-recommends libicu-dev libonig-dev unzip \\
-    && docker-php-ext-install intl mbstring mysqli pdo_mysql \\
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libicu-dev libonig-dev unzip \
+    && docker-php-ext-install intl mbstring mysqli pdo_mysql \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
