@@ -61,3 +61,12 @@ Sumber lengkap: [docs/SAHABIZ-SRS.md](docs/SAHABIZ-SRS.md). Item yang belum sele
 - [ ] Siapkan live Preview bertahap pada workspace CodeIgniter; label demo harus membedakan data simulasi dengan transaksi sungguhan.
 - [ ] Jalankan tests, migration check, PHP lint, security/role/approval tests, alur order end-to-end dan cek responsive/PWA.
 - [ ] Persiapan InfinityFree memerlukan penyesuaian hosting yang sesuai; deployment belum dilakukan tanpa akses pengguna. Publish ke Manus adalah jalur berbeda.
+
+## Tampilan terpisah mengikuti referensi pengguna
+- [x] POS Kasir — pemilihan menu, keranjang pesanan, diskon, pembayaran, dan checkout; responsif untuk desktop, tablet, dan layar kasir.
+- [x] Booking Table — kalender reservasi, denah meja, status meja, dan detail booking.
+- [x] Kitchen Display System (KDS) — antrean pesanan, proses memasak, prioritas, dan pesanan siap.
+- [x] Menu Makanan & Minuman — katalog produk, kategori, foto, varian, dan harga.
+- [x] AI Autopilot — prediksi penjualan dan rekomendasi menu; tandai sebagai simulasi bila tidak memakai model/data produksi.
+- [x] Laporan & Analitik — omzet, transaksi, laba kotor, dan performa produk; gunakan data demo yang jelas diberi label.
+- [x] Setiap layar memiliki rute/desain tersendiri, memakai satu sistem visual konsisten, dan mempertahankan seluruh navigasi 22 kelompok/377 submenu.

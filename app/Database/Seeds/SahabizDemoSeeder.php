@@ -91,9 +91,15 @@ class SahabizDemoSeeder extends Seeder
             ['DEMO-DRINK-001', 'DEMO · Es Kopi Susu', 'DEMO-DRINK', 28000, 8500, 4],
             ['DEMO-DRINK-002', 'DEMO · Teh Lemon', 'DEMO-DRINK', 22000, 6000, 3],
         ];
+        $variantSets = [
+            'DEMO-FOOD-001' => [['Reguler', 0], ['Porsi besar', 12000]],
+            'DEMO-FOOD-002' => [['Reguler', 0], ['Tambah keju', 6000]],
+            'DEMO-DRINK-001' => [['Reguler', 0], ['Large', 7000]],
+            'DEMO-DRINK-002' => [['Reguler', 0], ['Large', 5000]],
+        ];
         foreach ($products as [$sku, $name, $categoryKey, $price, $cost, $prep]) {
-            $exists = $this->db->table('products')->where(['company_id' => $companyId, 'sku' => $sku])->countAllResults() > 0;
-            if (! $exists) {
+            $product = $this->db->table('products')->where(['company_id' => $companyId, 'sku' => $sku])->get()->getRowArray();
+            if (! $product) {
                 $this->db->table('products')->insert([
                     'company_id' => $companyId, 'category_id' => $categoryIds[$categoryKey],
                     'sku' => $sku, 'name' => $name, 'description' => 'Fixture simulasi POS; bukan produk outlet nyata.',
@@ -101,6 +107,18 @@ class SahabizDemoSeeder extends Seeder
                     'prep_minutes' => $prep, 'status' => 'active', 'demo_record' => 1,
                     'created_at' => $now, 'updated_at' => $now,
                 ]);
+                $productId = (int) $this->db->insertID();
+            } else {
+                $productId = (int) $product['id'];
+            }
+            foreach ($variantSets[$sku] as [$variantName, $priceDelta]) {
+                $exists = $this->db->table('product_variants')->where(['product_id' => $productId, 'name' => $variantName])->countAllResults() > 0;
+                if (! $exists) {
+                    $this->db->table('product_variants')->insert([
+                        'product_id' => $productId, 'name' => $variantName, 'price_delta' => $priceDelta,
+                        'status' => 'active',
+                    ]);
+                }
             }
         }
 

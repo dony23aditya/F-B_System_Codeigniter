@@ -12,23 +12,29 @@ class Pos extends BaseController
     public function index()
     {
         if (! $this->signedIn()) {
-            return redirect()->to('/login');
+            return $this->response->setStatusCode(303)->setHeader('Location', '/login');
         }
 
         $db = db_connect();
         $companyId = (int) session()->get('company_id');
         $outlet = $db->table('outlets')->where(['company_id' => $companyId, 'code' => 'DEMO-JKT-01'])->get()->getRowArray();
         if (! $outlet) {
-            return view('pos', ['outlet' => null, 'products' => [], 'tables' => [], 'orders' => [], 'userName' => session()->get('user_name')]);
+            return view('pos', [
+                'outlet' => null, 'products' => [], 'categories' => [], 'tables' => [], 'orders' => [],
+                'userName' => session()->get('user_name'), 'pageTitle' => 'POS Kasir',
+                'activeModule' => 'pos', 'outletName' => 'Outlet Demo belum tersedia',
+            ]);
         }
 
         $products = $db->table('products')->where(['company_id' => $companyId, 'demo_record' => 1, 'status' => 'active'])->orderBy('name')->get()->getResultArray();
+        $categories = $db->table('product_categories')->where(['company_id' => $companyId, 'status' => 'active'])->orderBy('name')->get()->getResultArray();
         $tables = $db->table('dining_tables')->where('outlet_id', $outlet['id'])->orderBy('code')->get()->getResultArray();
         $orders = $db->table('orders')->where(['outlet_id' => $outlet['id'], 'demo_record' => 1])->orderBy('id', 'DESC')->limit(8)->get()->getResultArray();
 
         return view('pos', [
-            'outlet' => $outlet, 'products' => $products, 'tables' => $tables,
-            'orders' => $orders, 'userName' => session()->get('user_name'),
+            'outlet' => $outlet, 'products' => $products, 'categories' => $categories, 'tables' => $tables,
+            'orders' => $orders, 'userName' => session()->get('user_name'), 'pageTitle' => 'POS Kasir',
+            'activeModule' => 'pos', 'outletName' => $outlet['name'],
         ]);
     }
 
@@ -43,6 +49,10 @@ class Pos extends BaseController
         $items = $data['items'] ?? [];
         if (! is_array($items) || count($items) < 1 || count($items) > 30) {
             return $this->response->setStatusCode(422)->setJSON(['error' => 'Pilih 1–30 item untuk pesanan demo.']);
+        }
+        $discountPercent = filter_var($data['discount_percent'] ?? 0, FILTER_VALIDATE_INT);
+        if ($discountPercent === false || ! in_array($discountPercent, [0, 5, 10], true)) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => 'Diskon demo hanya tersedia sebesar 0%, 5%, atau 10%.']);
         }
 
         $db = db_connect();
@@ -79,6 +89,8 @@ class Pos extends BaseController
         foreach ($products as $product) {
             $subtotal += (float) $product['price'] * $quantities[(int) $product['id']];
         }
+        $discountAmount = round($subtotal * $discountPercent / 100, 2);
+        $total = max(0, $subtotal - $discountAmount);
         $now = date('Y-m-d H:i:s');
         $orderNo = 'DEMO-' . date('ymd-His') . '-' . strtoupper(bin2hex(random_bytes(2)));
 
@@ -88,7 +100,8 @@ class Pos extends BaseController
                 'outlet_id' => (int) $outlet['id'], 'table_id' => $tableId ?: null,
                 'order_no' => $orderNo, 'service_type' => $serviceType, 'source' => 'pos_demo',
                 'status' => 'new', 'payment_status' => 'unpaid', 'subtotal' => $subtotal,
-                'tax' => 0, 'total' => $subtotal, 'demo_record' => 1, 'created_at' => $now, 'updated_at' => $now,
+                'discount_amount' => $discountAmount, 'tax' => 0, 'total' => $total,
+                'demo_record' => 1, 'created_at' => $now, 'updated_at' => $now,
             ]);
             $orderId = (int) $db->insertID();
             foreach ($products as $product) {
@@ -109,7 +122,7 @@ class Pos extends BaseController
             $db->table('audit_logs')->insert([
                 'company_id' => $companyId, 'user_id' => (int) session()->get('user_id'),
                 'action' => 'demo_pos_order_created', 'entity_type' => 'order', 'entity_id' => $orderId,
-                'details' => 'Order demo ' . $orderNo . '; kitchen ticket queued.', 'created_at' => $now,
+                'details' => 'Order demo ' . $orderNo . '; diskon ' . $discountPercent . '%; kitchen ticket queued.', 'created_at' => $now,
             ]);
             if ($db->transStatus() === false) {
                 throw new \RuntimeException('Database transaction failed.');
@@ -121,7 +134,7 @@ class Pos extends BaseController
             return $this->response->setStatusCode(500)->setJSON(['error' => 'Pesanan demo tidak tersimpan; silakan coba lagi.']);
         }
 
-        return $this->response->setJSON(['ok' => true, 'order_id' => $orderId, 'order_no' => $orderNo, 'total' => $subtotal, 'message' => 'Pesanan dikirim ke antrean dapur demo.', 'csrf' => csrf_hash()]);
+        return $this->response->setJSON(['ok' => true, 'order_id' => $orderId, 'order_no' => $orderNo, 'subtotal' => $subtotal, 'discount_amount' => $discountAmount, 'discount_percent' => $discountPercent, 'total' => $total, 'message' => 'Pesanan dikirim ke antrean dapur demo.', 'csrf' => csrf_hash()]);
     }
 
     public function pay()

@@ -35,7 +35,7 @@ Tahapan ini adalah urutan pelaksanaan, bukan pengurangan cakupan. Setiap submenu
 
 ## Desain antarmuka
 
-Mengikuti dashboard kasir modern pada referensi pengguna dan aset logo SAHABIZ yang telah diberikan: sidebar gelap navigasi operasional, permukaan terang, aksen teal dan oranye merek, hierarki typographic yang ringkas, panel kerja padat data, status jelas, serta operasi touchscreen dan mobile responsif. Gunakan logo yang disediakan, ruang kerja dengan pemilih outlet/periode, kartu KPI, tabel aksi, dan detail modul yang menjaga pembacaan cepat. Animasi singkat hanya untuk transisi dan status; interaksi harus dapat digunakan dengan keyboard serta layar kecil.
+Mengikuti dashboard kasir modern pada foto referensi pengguna: header navy gelap dengan enam tautan modul, permukaan kerja terang, kartu putih bertepi halus, aksen biru/teal/hijau/oranye sesuai jenis layar, dan hierarki tipografi ringkas. POS, Booking Table, KDS, Menu Makanan & Minuman, AI Autopilot, dan Laporan & Analitik masing-masing memiliki rute dan komposisi konten mandiri namun berbagi shell navigasi. POS memakai layout touchscreen dengan menu dan keranjang yang mudah dijangkau; Booking menampilkan kalender dan denah status meja; KDS memprioritaskan antrean dan waktu; Menu menonjolkan foto produk; AI dan laporan membedakan data simulasi dari data demo tersimpan. Desktop memanfaatkan panel sejajar, tablet menyusun dua kolom, dan ponsel menumpuk panel dengan navigasi horizontal. Gunakan aset logo yang tersedia, kontrol keyboard, status terbaca, dan animasi singkat hanya untuk perubahan state.
 
 **Esensi merek:** satu sistem kerja untuk operasi F&B dari pesanan hingga profitabilitas; cerdas, terukur, operasional.
 
